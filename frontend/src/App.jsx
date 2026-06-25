@@ -100,6 +100,23 @@ export default function App() {
   };
 
   const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+  const appShareUrl = typeof window !== 'undefined' ? window.location.origin : '';
+  const apiShareUrl = apiBase || `${appShareUrl}`;
+  const patientApiExample = `${apiShareUrl}/api/patients`;
+  const [copyStatus, setCopyStatus] = useState('');
+  const [showStorePanel, setShowStorePanel] = useState(false);
+  const [showSharePanel, setShowSharePanel] = useState(false);
+
+  const copyShareText = async () => {
+    const text = `Frontend: ${appShareUrl}\nBackend API: ${apiShareUrl}\nPatient API: ${patientApiExample}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('Share links copied to clipboard');
+    } catch (error) {
+      setCopyStatus('Unable to copy. Please use the links above.');
+    }
+  };
+
   const apiFetch = async (path, options = {}) => {
     const headers = { ...(options.headers || {}), ...apiHeaders() };
     const url = String(path).startsWith('http') ? path : `${apiBase}${path}`;
@@ -583,6 +600,23 @@ export default function App() {
     dentistFilter === '' ? true : d.specialization === dentistFilter
   );
 
+  // Small debug panel to show loaded "store" data (patients, dentists, etc.)
+  const DebugPanel = () => {
+    return (
+      <div style={{ position: 'fixed', bottom: 12, right: 12, zIndex: 9999 }}>
+        <button className="btn btn-secondary" onClick={() => setShowStorePanel(s => !s)} style={{ padding: '8px 10px' }}>
+          {showStorePanel ? 'Hide Store' : 'Show Store'}
+        </button>
+        {showStorePanel && (
+          <div style={{ marginTop: 8, maxHeight: '50vh', width: 520, overflow: 'auto', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', padding: 12, borderRadius: 8, boxShadow: '0 6px 20px rgba(0,0,0,0.12)' }}>
+            <strong style={{ display: 'block', marginBottom: 8 }}>Store Data (debug)</strong>
+            <pre style={{ whiteSpace: 'pre-wrap', fontSize: 12, margin: 0 }}>{JSON.stringify({ stats, patients, dentists, appointments, billing, reminders, adminSettings }, null, 2)}</pre>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   // SVG Chart Computations
   const maxRevenue = Math.max(...stats.revenueTrend.map(r => Math.max(r.revenue, r.billed)), 100);
 
@@ -598,6 +632,19 @@ export default function App() {
             <h1 className="login-title">Zenith Dental Portal</h1>
             <span className="login-subtitle">Dental Clinic Appointment & Management System</span>
           </div>
+
+          <button type="button" className="btn btn-secondary" style={{ width: '100%', fontSize: '12px', padding: '8px', marginBottom: '12px' }} onClick={() => setShowSharePanel(!showSharePanel)}>
+            {showSharePanel ? '✕ Hide' : '⚙️ Show'} Deployment Links
+          </button>
+
+          {showSharePanel && (
+            <div style={{ margin: '12px 0 16px 0', padding: '12px', border: '1px solid rgba(20, 184, 166, 0.2)', borderRadius: '10px', background: 'rgba(20, 184, 166, 0.05)', fontSize: '12px' }}>
+              <button type="button" className="btn btn-secondary" style={{ width: '100%', fontSize: '11px', padding: '7px' }} onClick={copyShareText}>
+                📋 Copy All Links
+              </button>
+              {copyStatus && <p style={{ marginTop: '8px', color: 'var(--color-teal)', fontSize: '11px', margin: 0 }}>{copyStatus}</p>}
+            </div>
+          )}
 
           <div className="login-portal-tabs">
             <button 
@@ -790,6 +837,7 @@ export default function App() {
               </button>
             </div>
           </form>
+          <DebugPanel />
         </div>
       </div>
     );
@@ -797,6 +845,7 @@ export default function App() {
 
   return (
     <div className="app-container">
+      <DebugPanel />
       {/* SIDEBAR NAVIGATION */}
       <aside className="sidebar no-print">
         <div className="sidebar-logo">

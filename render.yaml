@@ -1,35 +1,19 @@
 # Render manifest for LABDBMS
-# Replace <your-github-repo> with your repository URL if Render requires it.
-# Secrets should be set in Render dashboard and referenced via `fromSecret` below.
+# This manifest deploys only the backend service from the `server` folder.
+# Use Vercel for the frontend deployment, and set VITE_API_BASE_URL there.
 
 services:
   - type: web
-    name: labdbms-backend
+    name: zenith-dental-clinic-backend
     env: node
     plan: free
-    repo: https://github.com/<your-org-or-username>/<repo>
-    branch: main
+    repo: https://github.com/wadankhan22/zenith-dental-clinic
+    branch: master
     root: server
     buildCommand: npm install
     startCommand: node server.js
-    envVars:
-      - key: DATABASE_URL
-        fromSecret: DATABASE_URL
-
-  - type: static
-    name: labdbms-frontend
-    env: static
-    plan: free
-    repo: https://github.com/<your-org-or-username>/<repo>
-    branch: main
-    root: frontend
-    buildCommand: npm install && npm run build
-    publishPath: dist
-    envVars:
-      - key: VITE_API_BASE_URL
-        fromSecret: VITE_API_BASE_URL
 
 # Notes:
-# - Replace repo and branch values for your GitHub repo/branch.
-# - Create the secrets `DATABASE_URL` and `VITE_API_BASE_URL` in Render's dashboard and link them.
-# - If you prefer one service (only backend or only frontend), remove the other block.
+# - Render will deploy the backend from the `server` folder.
+# - This project can run on local SQLite by default, or use a hosted Postgres database by setting a `DATABASE_URL` secret in Render.
+# - Use Vercel to deploy the frontend and set VITE_API_BASE_URL to your Render backend URL.

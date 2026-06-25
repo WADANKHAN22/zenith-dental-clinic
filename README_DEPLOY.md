@@ -4,7 +4,7 @@ Overview
 - Goal: Deploy frontend (Vite/React) to Vercel and backend (Express + DB) to Render or Railway, producing a single public frontend URL to share.
 
 Quick checklist
-1. Push this repository to GitHub: `git init`, `git add .`, `git commit -m "deploy"`, `git branch -M main`, `git remote add origin <your-github-repo-url>`, `git push -u origin main`.
+1. Push this repository to GitHub: `git init`, `git add .`, `git commit -m "deploy"`, `git branch -M main` (or keep `master` if preferred), `git remote add origin <your-github-repo-url>`, `git push -u origin main`.
 2. Deploy backend (Render recommended) and obtain backend URL.
 3. Deploy frontend (Vercel recommended) and set `VITE_API_BASE_URL` to the backend URL.
 4. Use the frontend URL as your single share link.
@@ -12,9 +12,10 @@ Quick checklist
 Backend (Render) — simple path
 1. Create a Render account and connect GitHub.
 2. Create a new Web Service and select this repo and the `server` folder as the Root Directory.
-3. Set the Start Command to `node server.js` (or `npm start` if defined).
-4. If you want persistence, create a Postgres instance on Render and set the `DATABASE_URL` env var. Update `server/database.js` to read from `process.env.DATABASE_URL` (I can help migrate queries if you choose Postgres).
-5. Deploy — Render will give you a backend URL like `https://my-backend.onrender.com`.
+3. Set the Build Command to `npm install` and the Start Command to `node server.js`.
+4. Use `master` as the branch.
+5. Add `DATABASE_URL` if you want hosted Postgres persistence in Render. Otherwise, the backend will use local SQLite and may be ephemeral on free cloud storage.
+6. Deploy — Render will give you a backend URL like `https://my-backend.onrender.com`.
 
 Backend (Railway) — alternative
 - Similar flow: connect GitHub, deploy the `server` folder, add Postgres plugin, set env vars.
@@ -28,8 +29,8 @@ Frontend (Vercel)
 6. Deploy. Vercel returns a frontend URL like `https://your-app.vercel.app` — this is the single link to share.
 
 Notes on SQLite vs Postgres
-- SQLite is fine for quick demos but may not persist on many cloud hosts (ephemeral disks). For reliable demos, provision Postgres and migrate the DB.
-- If you keep SQLite, deploy to Render with persistent disk or use a hosted DB.
+- SQLite is fine for quick demos but may not persist on many cloud hosts (ephemeral disks). For reliable demos, provision Postgres and set `DATABASE_URL` in Render.
+- This repository now includes Postgres-ready support in `server/database.js` and can run with `DATABASE_URL` for hosted persistence.
 
 Local test (before pushing)
 - In `frontend` folder run:
@@ -78,6 +79,6 @@ Suggested CTA in post
 I can now:
 - Help push to GitHub (if you provide access or run the commands).
 - Create a `render.yaml` or `Procfile` for one-click deploy buttons.
-- Help migrate DB to Postgres and patch `server/database.js`.
+- This repository now supports Postgres via `DATABASE_URL` and can run on Render with a hosted database.
 
 Which next step do you want me to take? (I can create deploy manifests, or prepare a one-click Render/Vercel config.)

@@ -3,7 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const { db, dbQuery } = require('./database');
+const { db, dbQuery, ready: dbReady } = require('./database');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -526,6 +526,22 @@ app.put('/api/admin/settings', async (req, res) => {
 });
 
 // ==========================================
+// DEBUG: Expose safe read-only DB tables (limited set)
+// ==========================================
+const allowedDebugTables = new Set(['patients','dentists','appointments','dental_records','billing','reminders','admin_settings']);
+app.get('/api/db/:table', async (req, res) => {
+  try {
+    const table = req.params.table;
+    if (!allowedDebugTables.has(table)) return res.status(400).json({ error: 'Invalid or disallowed table' });
+    const limit = parseInt(req.query.limit || '1000', 10);
+    const rows = await dbQuery.all(`SELECT * FROM ${table} LIMIT ?`, [limit]);
+    res.json(rows);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ==========================================
 // FRONTEND STATIC HOSTING FOR PRODUCTION
 // ==========================================
 app.use(express.static(path.join(__dirname, '../frontend/dist')));
@@ -533,8 +549,15 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/dist/index.html'));
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-  console.log(`Open frontend on http://localhost:5000`);
-});
+// Start the server once the database is initialized
+dbReady
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+      console.log(`Open frontend on http://localhost:5000`);
+    });
+  })
+  .catch((error) => {
+    console.error('Failed to initialize database:', error);
+    process.exit(1);
+  });
